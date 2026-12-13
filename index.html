@@ -3,62 +3,42 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#fff8ed">
+  <meta name="theme-color" content="#1d1c1e">
   <meta name="description" content="A polished interactive world-map game for learning countries, capitals, and area.">
   <meta property="og:title" content="Alps World">
   <meta property="og:description" content="Identify countries, find them on the map, and learn their capitals and area.">
   <meta property="og:type" content="website">
   <title>Alps World</title>
-  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="favicon.ico" sizes="any">
+  <link rel="apple-touch-icon" href="icon-192.png">
   <link rel="manifest" href="site.webmanifest">
+  <script src="theme.js"></script>
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-  <div class="page-orb page-orb-one" aria-hidden="true"></div>
-  <div class="page-orb page-orb-two" aria-hidden="true"></div>
-
   <div class="app-shell">
     <header class="topbar">
       <a class="brand" href="./" aria-label="Alps World home">
-        <span class="brand-mark" aria-hidden="true">
-          <span></span><span></span><span></span>
-        </span>
+        <img class="brand-mark" src="logo.png" alt="" width="64" height="64">
         <span class="brand-copy">
-          <small>Interactive geography lab</small>
           <strong>Alps World</strong>
         </span>
       </a>
-
-      <nav class="mode-switcher" aria-label="Game mode">
-        <button class="mode-button is-active" type="button" data-mode="identify" aria-pressed="true">
-          <span class="mode-number">01</span>
-          <span class="mode-copy"><strong>Identify</strong><small>Click, then type</small></span>
-        </button>
-        <button class="mode-button" type="button" data-mode="find" aria-pressed="false">
-          <span class="mode-number">02</span>
-          <span class="mode-copy"><strong>Find</strong><small>Read, then click</small></span>
-        </button>
-        <button class="mode-button" type="button" data-mode="explore" aria-pressed="false">
-          <span class="mode-number">03</span>
-          <span class="mode-copy"><strong>Explore</strong><small>Learn without scoring</small></span>
-        </button>
+      <nav class="mode-switcher" aria-label="Main navigation">
+        <button class="mode-button is-active" type="button" data-mode="identify" aria-pressed="true"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.12 2.12 0 0 1 3 3L12 15l-4 1 1-4Z"/></svg><span>Identify</span></button>
+        <button class="mode-button" type="button" data-mode="find" aria-pressed="false"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2"/></svg><span>Find</span></button>
+        <button class="mode-button" type="button" data-mode="explore" aria-pressed="false"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m3 6 6-3 6 3 6-3v15l-6 3-6-3-6 3zM9 3v15M15 6v15"/></svg><span>Explore</span></button>
+        <button class="mode-button" type="button" data-mode="challenges" aria-pressed="false"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 22c-4 0-7-3-7-7 0-3 2-5 3-6 0 3 2 4 3 4-1-5 2-8 4-11 0 4 3 6 4 9 3 6-1 11-7 11Z"/></svg><span>Challenges</span></button>
+        <button class="mode-button" type="button" data-mode="badges" aria-pressed="false"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="15" r="5"/><path d="m8 11-5-8h7l2 4 2-4h7l-5 8M10 3l4 8M12 13v4"/></svg><span>Badges</span></button>
+        <button class="mode-button" type="button" data-mode="statistics" aria-pressed="false"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="10" width="4" height="11" rx="1"/><rect x="10" y="3" width="4" height="18" rx="1"/><rect x="17" y="7" width="4" height="14" rx="1"/></svg><span>Statistics</span></button>
       </nav>
-
-      <div class="scoreboard" aria-label="Practice score">
-        <div class="score-item">
-          <span>Correct</span>
-          <strong id="correctScore">0</strong>
-        </div>
-        <div class="score-item">
-          <span>Attempts</span>
-          <strong id="attemptScore">0</strong>
-        </div>
-        <div class="score-item">
-          <span>Streak</span>
-          <strong id="streakScore">0</strong>
-        </div>
-      </div>
+      <button id="themeButton" class="theme-button" type="button" aria-label="Switch to light mode" title="Switch to light mode">
+        <svg class="ui-icon sun-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg>
+        <svg class="ui-icon moon-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M20.5 15.2A9 9 0 0 1 8.8 3.5 9 9 0 1 0 20.5 15.2Z"/></svg>
+      </button>
     </header>
+
+    <section id="challengeHub" class="feature-page" hidden aria-label="Challenges and achievements"></section>
 
     <main class="workspace">
       <section class="map-card" aria-label="Interactive world map">
@@ -116,9 +96,9 @@
           </svg>
 
           <div class="zoom-controls" aria-label="Map controls">
-            <button id="zoomInButton" type="button" aria-label="Zoom in">+</button>
-            <button id="zoomOutButton" type="button" aria-label="Zoom out">−</button>
-            <button id="resetViewButton" type="button" aria-label="Reset map view">Reset</button>
+            <button id="zoomInButton" type="button" aria-label="Zoom in" title="Zoom in"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 5v14M5 12h14"/></svg></button>
+            <button id="zoomOutButton" type="button" aria-label="Zoom out" title="Zoom out"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 12h14"/></svg></button>
+            <button id="resetViewButton" type="button" aria-label="Reset map view" title="Reset map view"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 11a8 8 0 1 1 2 6M4 4v7h7"/></svg></button>
           </div>
 
           <div id="mapTooltip" class="map-tooltip" role="status" hidden></div>
@@ -135,9 +115,24 @@
           <p id="panelDescription">Click a country or tiny-country marker, then type its name.</p>
         </div>
 
+        <div class="scoreboard" aria-label="Practice score">
+          <div class="score-item">
+            <span>Correct</span>
+            <strong id="correctScore">0</strong>
+          </div>
+          <div class="score-item">
+            <span>Attempts</span>
+            <strong id="attemptScore">0</strong>
+          </div>
+          <div class="score-item">
+            <span>Streak</span>
+            <strong id="streakScore">0</strong>
+          </div>
+        </div>
+
         <div id="identifyPanel" class="mode-panel">
           <div id="identifyEmpty" class="empty-state">
-            <div class="empty-map-mark" aria-hidden="true"><span>?</span></div>
+            <div class="empty-map-mark" aria-hidden="true"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 4 2c-1 .7-1.5 1.2-1.5 2.5m0 3.5h.01"/></svg></div>
             <strong>Ready when you are</strong>
             <p>Pick a country on the map. The answer field will appear here.</p>
           </div>
@@ -180,6 +175,26 @@
           </div>
           <datalist id="countryOptions"></datalist>
           <p class="explore-note">You can also click any country directly. Explore mode never changes your score.</p>
+        </div>
+
+        <div id="challengePanel" class="mode-panel challenge-panel" hidden>
+          <div class="challenge-controls">
+            <span id="challengeProgressText">0 / 20</span>
+            <button class="secondary-button sound-toggle" type="button" data-sound-toggle aria-pressed="true">Sound on</button>
+          </div>
+          <progress id="challengeProgress" value="0" max="20" aria-label="Questions answered"></progress>
+          <div class="challenge-metrics">
+            <div><span>Correct</span><strong id="challengeCorrect">0</strong></div>
+            <div><span>Streak</span><strong id="challengeStreak">0</strong></div>
+            <div><span>Lives</span><strong id="challengeLives">3</strong></div>
+          </div>
+          <div class="target-card challenge-target">
+            <span>Find this country</span>
+            <strong id="challengeTarget"></strong>
+            <p id="challengeFeedback" role="status">Select its location on the map.</p>
+          </div>
+          <div class="challenge-controls"><span id="challengeTimer">0:00</span><button id="challengeExit" class="text-button" type="button">Exit challenge</button></div>
+          <button id="challengeNext" class="primary-button full-width" type="button" hidden>Next country</button>
         </div>
 
         <section id="countryFactCard" class="country-fact-card" hidden aria-label="Country information">
@@ -227,6 +242,7 @@
 
   <script src="map-data.js"></script>
   <script src="country-info.js"></script>
+  <script src="challenges.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

@@ -9,12 +9,15 @@ A polished, framework-free world geography game for learning countries, capitals
 - Clickable SVG country shapes
 - Separate markers for tiny countries and island states
 - Three learning modes: Identify, Find, and Explore
+- Randomized 20, 40, 100 and full-world challenges with three lives, sounds, badges, statistics and mistake review
+- Each new attempt shuffles countries without repeats; achievement progress and sound preferences are saved locally
 - Capital city, area, continent, and subregion facts for all 197 quiz countries
 - Continent-based map colors
 - Clickable continent filters
 - Optional classic neutral map style
 - Zooming, panning, country search, answer aliases, scoring, streaks, and saved progress
 - Responsive desktop and mobile layout
+- Dark mode by default, with a light mode toggle and saved theme preference
 - Fully static: no framework, package manager, backend, database, or API key
 - GitHub Pages deployment workflow included
 
@@ -66,12 +69,16 @@ atlas-practice/
 │       └── deploy-pages.yml
 ├── .nojekyll
 ├── app.js
+├── challenges.js
 ├── country-info.js
-├── favicon.svg
+├── favicon.ico
+├── icon-192.png
+├── logo.png
 ├── index.html
 ├── map-data.js
 ├── site.webmanifest
-└── styles.css
+├── styles.css
+└── theme.js
 ```
 
 ## Customization

@@ -4,7 +4,20 @@
   "description": "An interactive world-map country learning game.",
   "start_url": "./",
   "display": "standalone",
-  "background_color": "#fff8ed",
-  "theme_color": "#fff8ed",
-  "icons": []
+  "background_color": "#1d1c1e",
+  "theme_color": "#1d1c1e",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "logo.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
 }

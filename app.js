@@ -99,6 +99,7 @@
 
   const featureRecords = new Map();
   const metadataByName = new Map();
+  let challenges;
 
   function createSvgElement(tagName, attributes = {}) {
     const element = document.createElementNS(SVG_NS, tagName);
@@ -235,6 +236,11 @@
   }
 
   function handleCountrySelection(name) {
+    if (state.mode === 'challenge') {
+      if (metadataByName.get(name)?.quiz) challenges.answer(name);
+      return;
+    }
+
     if (state.mode === 'identify') {
       startIdentifyQuestion(name);
       return;
@@ -300,7 +306,7 @@
 
     const country = metadataByName.get(state.selectedName);
     const isCorrect = isAcceptedAnswer(answer, country);
-    recordAttempt(isCorrect);
+    recordAttempt(isCorrect, country.name);
 
     const feature = getVisualFeature(state.selectedName);
     feature?.classList.remove('is-selected');
@@ -363,7 +369,7 @@
     if (!country?.quiz || !state.currentTarget || state.findLocked) return;
 
     const isCorrect = name === state.currentTarget;
-    recordAttempt(isCorrect);
+    recordAttempt(isCorrect, state.currentTarget);
 
     const selectedFeature = getVisualFeature(name);
     selectedFeature?.classList.add(isCorrect ? 'is-correct' : 'is-incorrect');
@@ -393,11 +399,8 @@
   function revealFindAnswer() {
     if (!state.currentTarget || state.findLocked) return;
 
-    state.attempts += 1;
-    state.streak = 0;
+    recordAttempt(false, state.currentTarget);
     state.findLocked = true;
-    updateScoreboard();
-    saveProgress();
 
     const feature = getVisualFeature(state.currentTarget);
     feature?.classList.add('is-hint', 'is-selected');
@@ -468,7 +471,7 @@
     return `${new Intl.NumberFormat('en', { maximumFractionDigits: value < 10 ? 2 : 0 }).format(value)} km²`;
   }
 
-  function recordAttempt(isCorrect) {
+  function recordAttempt(isCorrect, name) {
     state.attempts += 1;
     if (isCorrect) {
       state.correct += 1;
@@ -479,6 +482,7 @@
     }
     updateScoreboard();
     saveProgress();
+    challenges?.recordPractice(name, isCorrect, state.streak);
   }
 
   function updateScoreboard() {
@@ -521,7 +525,7 @@
     try {
       localStorage.setItem(PREFERENCES_STORAGE_KEY, JSON.stringify({
         colorMode: state.colorMode,
-        activeContinent: state.activeContinent,
+        activeContinent: state.mode === 'challenge' ? challenges.previousContinent : state.activeContinent,
       }));
     } catch (error) {
       console.warn('Preferences could not be saved.', error);
@@ -568,6 +572,16 @@
 
   function setMode(mode) {
     state.mode = mode;
+    const isChallenge = mode === 'challenge';
+    const isHub = ['challenges', 'badges', 'statistics'].includes(mode);
+    document.querySelector('.workspace').hidden = isHub;
+    document.querySelector('#challengeHub').hidden = !isHub;
+    document.querySelector('#challengePanel').hidden = !isChallenge;
+    document.querySelector('.scoreboard').hidden = isChallenge || isHub;
+    document.querySelector('.panel-footer').hidden = isChallenge;
+    document.querySelector('#resetProgressButton').hidden = isChallenge;
+    document.querySelector('.continent-filter').hidden = isChallenge;
+    document.querySelector('.workspace').classList.toggle('challenge-active', isChallenge);
     state.selectedName = null;
     state.findLocked = false;
     clearTemporaryClasses();
@@ -575,7 +589,7 @@
     hideCountryFacts();
 
     elements.modeButtons.forEach((button) => {
-      const isActive = button.dataset.mode === mode;
+      const isActive = button.dataset.mode === (isChallenge ? 'challenges' : mode);
       button.classList.toggle('is-active', isActive);
       button.setAttribute('aria-pressed', String(isActive));
     });
@@ -583,6 +597,18 @@
     elements.identifyPanel.hidden = mode !== 'identify';
     elements.findPanel.hidden = mode !== 'find';
     elements.explorePanel.hidden = mode !== 'explore';
+
+    if (isHub) {
+      challenges.render(mode);
+      return;
+    }
+
+    if (isChallenge) {
+      elements.modeKicker.textContent = 'Country challenge';
+      elements.panelTitle.textContent = 'Find the country';
+      elements.panelDescription.textContent = 'Choose the correct location. No hints during a challenge.';
+      return;
+    }
 
     if (mode === 'identify') {
       elements.modeKicker.textContent = 'Identify mode';
@@ -776,7 +802,14 @@
 
   function bindEvents() {
     elements.modeButtons.forEach((button) => {
-      button.addEventListener('click', () => setMode(button.dataset.mode));
+      button.addEventListener('click', () => {
+        const mode = button.dataset.mode;
+        if (state.mode === 'challenge') {
+          if (mode === 'challenges') return;
+          if (!challenges.leave()) return;
+        }
+        setMode(mode);
+      });
     });
 
     elements.legendButtons.forEach((button) => {
@@ -820,6 +853,26 @@
     renderMap();
     loadProgress();
     loadPreferences();
+    challenges = window.AlpsChallenges.create({
+      names: mapData.quizCountryNames,
+      continent: (name) => metadataByName.get(name)?.continent,
+      enter() {
+        setMode('challenge');
+        setContinentFilter('all', { save: false });
+        resetView();
+      },
+      exit() {
+        // Restore the saved practice filter, not a challenge's global map.
+        setContinentFilter(challenges.previousContinent, { save: false, refreshTarget: false });
+        setMode('challenges');
+      },
+      currentContinent: () => state.activeContinent,
+      restoreContinent: (continent) => setContinentFilter(continent, { save: false, refreshTarget: false }),
+      clear() { clearTemporaryClasses(); hideCountryFacts(); },
+      mark(name, kind) { getVisualFeature(name)?.classList.add(kind); },
+      facts: showCountryFacts,
+      practiceStats: () => ({ correct: state.correct, attempts: state.attempts, bestStreak: state.bestStreak }),
+    });
     updateScoreboard();
     bindEvents();
     setColorMode(state.colorMode, { save: false });
