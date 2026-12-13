@@ -111,3 +111,7 @@ The deployment workflow currently runs on pushes to `main`. Change the branch un
 Country boundaries come from a low-resolution Natural Earth dataset. Tiny sovereign states that are absent or difficult to click at world scale are represented by fixed-size map markers.
 
 Capital and area values are static learning references. Countries with multiple capitals, disputed claims, or separate government seats are labelled with a short note. Area definitions can vary slightly by source. See `LICENSES.md` for attribution and licensing notes.
+
+## Languages
+
+Use the AZ / EN header button to switch between English and Azerbaijani. The selected language is saved in the browser. Country names, capitals, regions, practice, challenges, badges, statistics and feedback are localized. Both language versions accept country names in either language (including common aliases and Azerbaijani letters). Map identifiers, scores, badges and stored progress are shared. Changing language reloads the current section and is disabled during an active challenge. The original geographic data is unchanged; localized display names and capital spellings are in `i18n.js`.

@@ -1,5 +1,6 @@
 (() => {
   'use strict';
+  const { t, name: displayName, translateTree } = window.AlpsLanguage;
   const $ = id => document.getElementById(id);
   const key = 'alps-world-challenges-v1';
   const paths = {
@@ -37,7 +38,7 @@
     ];
     const continents = [...new Set(names.map(api.continent))].filter(Boolean).sort();
     const badges = [
-      ...levels.map(l=>({...l,description:`Complete the ${l.count}-country challenge.`})),
+      ...levels.map(l=>({...l,description:t("Complete the {0}-country challenge.",l.count)})),
       {id:'fire',title:'On Fire',icon:'flame',color:'orange',description:'Get 10 correct in a row in one challenge.'},
       {id:'perfect',title:'Perfectionist',icon:'target',color:'blue',description:'Finish a challenge without mistakes.'},
       {id:'continent',title:'Continental Master',icon:'globe',color:'violet',description:'Answer every country in any continent correctly at least once.'},
@@ -50,7 +51,7 @@
     const hub = $('challengeHub');
     function save() { try { localStorage.setItem(key,JSON.stringify(data)); } catch { /* storage optional */ } }
     function syncSound() {
-      document.querySelectorAll('[data-sound-toggle]').forEach(b=>{b.textContent=data.sound?'Sound on':'Sound off';b.setAttribute('aria-pressed',String(data.sound));});
+      document.querySelectorAll('[data-sound-toggle]').forEach(b=>{b.textContent=t(data.sound?'Sound on':'Sound off');b.setAttribute('aria-pressed',String(data.sound));});
     }
     function play(kind) {
       if (!data.sound) return;
@@ -95,15 +96,16 @@
       if(mode==='challenges'){
         if(summary){renderSummary();return;}
         hub.innerHTML=heading('Country challenges','Find randomly selected countries. Three mistakes end a challenge. Complete each level to earn its badge.',soundButton)+
-          `<div class="challenge-grid">${levels.map(l=>`<article class="feature-card level-card">${mark(l)}<span class="difficulty">${l.difficulty}</span><h2>${l.title}</h2><strong class="level-count">${l.count} countries</strong><p>${data.badges[l.id]?'Badge earned · Play again anytime':'Complete the challenge to unlock this badge.'}</p><button class="primary-button" data-start="${l.id}" type="button">${data.badges[l.id]?'Play again':'Start challenge'}</button></article>`).join('')}</div>`+
-          `<article class="feature-card review-card">${mark({icon:'review',color:'orange'})}<div><h2>Review mistakes</h2><p>${Object.keys(data.mistakes).length} countries to review. No lives limit.</p></div><button class="secondary-button" data-start="review" type="button" ${Object.keys(data.mistakes).length?'':'disabled'}>Review now</button></article>`;
+          `<div class="challenge-grid">${levels.map(l=>`<article class="feature-card level-card">${mark(l)}<span class="difficulty">${l.difficulty}</span><h2>${l.title}</h2><strong class="level-count">${t("{0} countries",l.count)}</strong><p>${data.badges[l.id]?'Badge earned · Play again anytime':'Complete the challenge to unlock this badge.'}</p><button class="primary-button" data-start="${l.id}" type="button">${data.badges[l.id]?'Play again':'Start challenge'}</button></article>`).join('')}</div>`+
+          `<article class="feature-card review-card">${mark({icon:'review',color:'orange'})}<div><h2>Review mistakes</h2><p>${t("{0} countries to review. No lives limit.",Object.keys(data.mistakes).length)}</p></div><button class="secondary-button" data-start="review" type="button" ${Object.keys(data.mistakes).length?'':'disabled'}>Review now</button></article>`;
       }else if(mode==='badges'){
-        hub.innerHTML=heading('Your badges',`${Object.keys(data.badges).length} / ${badges.length} achievements earned.`)+`<div class="challenge-grid">${badges.map(b=>`<article class="feature-card badge-card ${data.badges[b.id]?'earned':'locked'}">${mark(b)}<h2>${b.title}</h2><p>${b.description}</p><span class="badge-status">${icon(data.badges[b.id]?'check':'lock')}${data.badges[b.id]?'Unlocked':'Locked'}</span></article>`).join('')}</div>`;
+        hub.innerHTML=heading('Your badges',t("{0} / {1} achievements earned.",Object.keys(data.badges).length,badges.length))+`<div class="challenge-grid">${badges.map(b=>`<article class="feature-card badge-card ${data.badges[b.id]?'earned':'locked'}">${mark(b)}<h2>${b.title}</h2><p>${b.description}</p><span class="badge-status">${icon(data.badges[b.id]?'check':'lock')}${data.badges[b.id]?'Unlocked':'Locked'}</span></article>`).join('')}</div>`;
       }else if(mode==='statistics'){
         const practice=api.practiceStats(), known=names.filter(n=>data.known[n]).length;
         const stats=[['Countries answered correctly',`${known} / ${names.length}`],['Accuracy (new sessions)',data.attempts?`${Math.round(data.correct/data.attempts*100)}%`:'—'],['Longest streak',Math.max(data.bestStreak,practice.bestStreak)],['Badges earned',`${Object.keys(data.badges).length} / ${badges.length}`],['Challenges completed',`${data.completed} / ${data.runs}`],['Countries to review',Object.keys(data.mistakes).length]];
-        hub.innerHTML=heading('Your statistics','Progress is saved on this browser. Country-level tracking starts with this version.')+`<div class="stats-grid">${stats.map(([l,v])=>`<article class="feature-card stat-card"><span>${l}</span><strong>${v}</strong></article>`).join('')}</div><div class="feature-card continent-progress"><h2>Continent progress</h2>${continents.map(c=>{const pool=names.filter(n=>api.continent(n)===c),count=pool.filter(n=>data.known[n]).length;return `<div class="continent-stat"><span>${escape(c)}</span><span>${count} / ${pool.length}</span><progress value="${count}" max="${pool.length}" aria-label="${escape(c)} progress"></progress></div>`;}).join('')}</div><div class="feature-card records-card"><h2>Personal bests</h2>${levels.map(l=>{const r=data.records[l.id];return `<div class="record-row"><span>${l.title}</span><strong>${r?`${r.bestCorrect} / ${l.count} correct${r.bestTime==null?'':` · ${duration(r.bestTime)} best completion`}`:'Not played yet'}</strong></div>`;}).join('')}</div>`;
+        hub.innerHTML=heading('Your statistics','Progress is saved on this browser. Country-level tracking starts with this version.')+`<div class="stats-grid">${stats.map(([l,v])=>`<article class="feature-card stat-card"><span>${l}</span><strong>${v}</strong></article>`).join('')}</div><div class="feature-card continent-progress"><h2>Continent progress</h2>${continents.map(c=>{const pool=names.filter(n=>api.continent(n)===c),count=pool.filter(n=>data.known[n]).length;return `<div class="continent-stat"><span>${escape(c)}</span><span>${count} / ${pool.length}</span><progress value="${count}" max="${pool.length}" aria-label="${escape(t("{0} progress",t(c)))}"></progress></div>`;}).join('')}</div><div class="feature-card records-card"><h2>Personal bests</h2>${levels.map(l=>{const r=data.records[l.id];return `<div class="record-row"><span>${l.title}</span><strong>${r?`${t("{0} / {1} correct",r.bestCorrect,l.count)}${r.bestTime==null?'':` · ${t("{0} best completion",duration(r.bestTime))}`}`:'Not played yet'}</strong></div>`;}).join('')}</div>`;
       }
+      translateTree(hub);
       syncSound();
     }
     function start(id){
@@ -115,8 +117,8 @@
       data.previous[id]=queue;if(!review)data.runs++;save();summary=null;
       previousContinent=api.currentContinent();
       run={id,title:review?'Review mistakes':level.title,review,queue,index:0,correct:0,streak:0,bestStreak:0,lives:3,mistakes:[],started:Date.now(),locked:false,finished:false,earned:[]};
-      api.enter();$('modeKicker').textContent=run.title;
-      $('panelDescription').textContent=review?'Review countries you missed. No lives limit.':'Find each country on the map. Three mistakes end the challenge.';
+      api.enter();$('modeKicker').textContent=t(run.title);
+      $('panelDescription').textContent=t(review?'Review countries you missed. No lives limit.':'Find each country on the map. Three mistakes end the challenge.');
       timer=setInterval(updateTimer,1000);showQuestion();
     }
     function updateTimer(){if(run&&!run.finished)$('challengeTimer').textContent=duration(Math.floor((Date.now()-run.started)/1000));}
@@ -126,9 +128,9 @@
       $('challengeProgressText').textContent=`${answered} / ${run.queue.length}`;
       $('challengeCorrect').textContent=run.correct;$('challengeStreak').textContent=run.streak;
       $('challengeLives').textContent=run.review?'∞':`${'♥'.repeat(run.lives)}${'♡'.repeat(3-run.lives)}`;
-      $('challengeLives').setAttribute('aria-label',run.review?'Unlimited lives':`${run.lives} lives left`);updateTimer();
+      $('challengeLives').setAttribute('aria-label',run.review?t('Unlimited lives'):t('{0} lives left',run.lives));updateTimer();
     }
-    function showQuestion(){api.clear();run.locked=false;$('challengeTarget').textContent=run.queue[run.index];$('challengeFeedback').textContent='Select its location on the map.';$('challengeFeedback').className='';$('challengeNext').hidden=true;updateRun();syncSound();}
+    function showQuestion(){api.clear();run.locked=false;$('challengeTarget').textContent=displayName(run.queue[run.index]);$('challengeFeedback').textContent=t('Select its location on the map.');$('challengeFeedback').className='';$('challengeNext').hidden=true;updateRun();syncSound();}
     function answer(name){
       if(!run||run.locked||run.finished)return;
       const target=run.queue[run.index],correct=name===target;run.locked=true;
@@ -136,11 +138,11 @@
       else{run.streak=0;if(!run.review)run.lives--;run.mistakes.push(target);api.mark(name,'is-incorrect');api.mark(target,'is-selected');}
       const continent=record(target,correct,run.streak);if(continent)run.earned.push('continent');
       const fire=!run.review&&run.streak>=10&&award('fire');if(fire)run.earned.push('fire');
-      $('challengeFeedback').textContent=correct?`Correct! This is ${target}.`:`That was ${name}. ${target} is highlighted. ${run.review?'Keep practicing.':`${run.lives} ${run.lives===1?'life':'lives'} left.`}`;
+      $('challengeFeedback').textContent=correct?t('Correct! This is {0}.',displayName(target)):t('That was {0}. {1} is highlighted. {2}',displayName(name),displayName(target),run.review?t('Keep practicing.'):t(run.lives===1?'{0} life left':'{0} lives left',run.lives));
       $('challengeFeedback').className=correct?'feedback-correct':'feedback-wrong';api.facts(target);updateRun();
       const finished=run.index+1===run.queue.length||(!run.review&&run.lives===0);if(finished)finish();
       play(finished&&run.success&&!run.review?'victory':fire||continent?'badge':correct?(run.streak%5===0?'streak':'correct'):'wrong');
-      $('challengeNext').textContent=finished?'See results':'Next country';$('challengeNext').hidden=false;save();
+      $('challengeNext').textContent=t(finished?'See results':'Next country');$('challengeNext').hidden=false;save();
     }
     function finish(){
       clearInterval(timer);timer=null;run.finished=true;run.seconds=Math.floor((Date.now()-run.started)/1000);
@@ -152,11 +154,12 @@
     function next(){if(!run?.locked)return;if(run.finished){summary=run;run=null;api.exit();return;}run.index++;showQuestion();}
     function renderSummary(){
       const r=summary,answered=r.index+1,title=r.review?'Review complete':r.success?'Challenge completed!':'Challenge ended';
-      hub.innerHTML=heading(title,`${escape(r.title)} · ${answered} / ${r.queue.length} countries answered`)+`<article class="feature-card summary-card">${mark({icon:r.success?'trophy':'review',color:r.success?'gold':'orange'})}<div class="stats-grid summary-stats">${[['Correct',`${r.correct} / ${answered}`],['Accuracy',`${Math.round(r.correct/answered*100)}%`],['Best streak',r.bestStreak],['Time',duration(r.seconds)]].map(([l,v])=>`<div><span>${l}</span><strong>${v}</strong></div>`).join('')}</div>${r.earned.length?`<h2>New badges unlocked</h2><div class="earned-row">${r.earned.map(id=>{const b=badges.find(b=>b.id===id);return `<span>${mark(b)}${b.title}</span>`;}).join('')}</div>`:''}${r.mistakes.length?`<h2>Countries to remember</h2><p>${r.mistakes.map(escape).join(' · ')}</p>`:''}<div class="summary-actions"><button class="primary-button" data-start="${r.id}" type="button" ${r.review&&!Object.keys(data.mistakes).length?'disabled':''}>Try again</button><button class="secondary-button" data-back type="button">All challenges</button>${Object.keys(data.mistakes).length?'<button class="secondary-button" data-start="review" type="button">Review mistakes</button>':''}</div></article>`;
+      hub.innerHTML=heading(title,escape(t("{0} · {1} / {2} countries answered",t(r.title),answered,r.queue.length)))+`<article class="feature-card summary-card">${mark({icon:r.success?'trophy':'review',color:r.success?'gold':'orange'})}<div class="stats-grid summary-stats">${[['Correct',`${r.correct} / ${answered}`],['Accuracy',`${Math.round(r.correct/answered*100)}%`],['Best streak',r.bestStreak],['Time',duration(r.seconds)]].map(([l,v])=>`<div><span>${l}</span><strong>${v}</strong></div>`).join('')}</div>${r.earned.length?`<h2>New badges unlocked</h2><div class="earned-row">${r.earned.map(id=>{const b=badges.find(b=>b.id===id);return `<span>${mark(b)}${t(b.title)}</span>`;}).join('')}</div>`:''}${r.mistakes.length?`<h2>Countries to remember</h2><p>${r.mistakes.map(n=>escape(displayName(n))).join(' · ')}</p>`:''}<div class="summary-actions"><button class="primary-button" data-start="${r.id}" type="button" ${r.review&&!Object.keys(data.mistakes).length?'disabled':''}>Try again</button><button class="secondary-button" data-back type="button">All challenges</button>${Object.keys(data.mistakes).length?'<button class="secondary-button" data-start="review" type="button">Review mistakes</button>':''}</div></article>`;
+      translateTree(hub);
     }
     function leave(){
       if(!run)return true;
-      if(!run.finished&&!window.confirm('Leave this challenge? The attempt will end, but answers and earned badges are saved.'))return false;
+      if(!run.finished&&!window.confirm(t('Leave this challenge? The attempt will end, but answers and earned badges are saved.')))return false;
       clearInterval(timer);timer=null;
       if(run.finished)summary=run;
       else if(!run.review){const r=data.records[run.id]||={bestCorrect:0,bestTime:null};r.bestCorrect=Math.max(r.bestCorrect,run.correct);save();}

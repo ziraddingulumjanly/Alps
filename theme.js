@@ -20,7 +20,7 @@
 
     function applyTheme() {
       const nextTheme = theme === 'dark' ? 'light' : 'dark';
-      const label = `Switch to ${nextTheme} mode`;
+      const label = window.AlpsLanguage.t(`Switch to ${nextTheme} mode`);
       root.dataset.theme = theme;
       button.setAttribute('aria-label', label);
       button.title = label;

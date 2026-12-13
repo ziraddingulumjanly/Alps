@@ -1,6 +1,7 @@
 (() => {
   'use strict';
 
+  const { t, name: displayName, capital: displayCapital, aliases: localizedAliases, language, translateTree, switchLanguage, returnMode } = window.AlpsLanguage;
   const mapData = window.WORLD_MAP_DATA;
   const countryFacts = window.COUNTRY_FACTS ?? {};
 
@@ -138,7 +139,7 @@
         'fill-rule': 'evenodd',
         role: 'button',
         tabindex: '-1',
-        'aria-label': country.name,
+        'aria-label': displayName(country.name),
       });
       registerFeature(path, country, path);
       fragment.append(path);
@@ -152,7 +153,7 @@
         'data-continent': continentSlug,
         role: 'button',
         tabindex: '-1',
-        'aria-label': country.name,
+        'aria-label': displayName(country.name),
       });
       const halo = createSvgElement('circle', {
         class: 'micro-halo',
@@ -180,10 +181,10 @@
     const options = document.createDocumentFragment();
     [...metadataByName.keys()]
       .filter((name) => metadataByName.get(name)?.quiz)
-      .sort((a, b) => a.localeCompare(b))
+      .sort((a, b) => displayName(a).localeCompare(displayName(b), language))
       .forEach((name) => {
         const option = document.createElement('option');
-        option.value = name;
+        option.value = displayName(name);
         options.append(option);
       });
     elements.countryOptions.replaceChildren(options);
@@ -202,9 +203,9 @@
     hitArea.addEventListener('pointerenter', (event) => {
       visualElement.classList.add('is-hovered');
       if (state.mode === 'explore') {
-        showTooltip(country.name, event.clientX, event.clientY);
+        showTooltip(displayName(country.name), event.clientX, event.clientY);
       } else if (!country.quiz) {
-        showTooltip('Map context only', event.clientX, event.clientY);
+        showTooltip(t("Map context only"), event.clientX, event.clientY);
       }
     });
 
@@ -264,8 +265,8 @@
       elements.identifyEmpty.hidden = false;
       elements.answerForm.hidden = true;
       elements.answerResult.hidden = true;
-      elements.identifyEmpty.querySelector('strong').textContent = 'Map context only';
-      elements.identifyEmpty.querySelector('p').textContent = `${name} is visible for geographic context but is not part of the 197-country quiz.`;
+      elements.identifyEmpty.querySelector('strong').textContent = t("Map context only");
+      elements.identifyEmpty.querySelector('p').textContent = t("{0} is visible for geographic context but is not part of the 197-country quiz.", displayName(name));
       return;
     }
 
@@ -283,6 +284,8 @@
       .normalize('NFD')
       .replace(/[\u0300-\u036f]/g, '')
       .toLowerCase()
+      .replace(/ı/g, 'i')
+      .replace(/ə/g, 'e')
       .replace(/&/g, 'and')
       .replace(/[^a-z0-9]+/g, ' ')
       .trim()
@@ -290,7 +293,7 @@
   }
 
   function isAcceptedAnswer(answer, country) {
-    const acceptedAnswers = [country.name, ...(country.aliases ?? [])].map(normalizeAnswer);
+    const acceptedAnswers = [country.name, ...(country.aliases ?? []), ...localizedAliases(country.name)].map(normalizeAnswer);
     return acceptedAnswers.includes(normalizeAnswer(answer));
   }
 
@@ -316,11 +319,11 @@
     elements.answerResult.hidden = false;
     elements.answerResult.classList.toggle('is-correct', isCorrect);
     elements.answerResult.classList.toggle('is-incorrect', !isCorrect);
-    elements.resultLabel.textContent = isCorrect ? 'Correct' : 'Correct answer';
-    elements.resultCountry.textContent = country.name;
+    elements.resultLabel.textContent = isCorrect ? t("Correct") : t("Correct answer");
+    elements.resultCountry.textContent = displayName(country.name);
     elements.resultMessage.textContent = isCorrect
-      ? `Exactly right. Review the country facts below before moving on.`
-      : `You entered “${answer}”. Use the highlighted location and facts below to remember it.`;
+      ? t("Exactly right. Review the country facts below before moving on.")
+      : t("You entered “{0}”. Use the highlighted location and facts below to remember it.", answer);
 
     showCountryFacts(country.name);
     elements.continueButton.focus({ preventScroll: true });
@@ -333,8 +336,8 @@
     elements.answerResult.hidden = true;
     elements.answerForm.hidden = true;
     elements.identifyEmpty.hidden = false;
-    elements.identifyEmpty.querySelector('strong').textContent = 'Ready when you are';
-    elements.identifyEmpty.querySelector('p').textContent = 'Pick a country on the map. The answer field will appear here.';
+    elements.identifyEmpty.querySelector('strong').textContent = t("Ready when you are");
+    elements.identifyEmpty.querySelector('p').textContent = t("Pick a country on the map. The answer field will appear here.");
   }
 
   function getEligibleTargets() {
@@ -357,8 +360,8 @@
     state.currentTarget = nextTarget;
     state.recentTargets = [...state.recentTargets.slice(-7), nextTarget];
     state.findLocked = false;
-    elements.targetCountry.textContent = nextTarget;
-    elements.findFeedback.textContent = 'Click its shape or tiny-country marker on the map.';
+    elements.targetCountry.textContent = displayName(nextTarget);
+    elements.findFeedback.textContent = t("Click its shape or tiny-country marker on the map.");
     elements.nextTargetButton.hidden = true;
     clearTemporaryClasses();
     hideCountryFacts();
@@ -376,21 +379,21 @@
 
     if (isCorrect) {
       state.findLocked = true;
-      elements.findFeedback.textContent = `Correct. This is ${name}. Review its facts, then continue.`;
+      elements.findFeedback.textContent = t("Correct. This is {0}. Review its facts, then continue.", displayName(name));
       showCountryFacts(name);
       elements.nextTargetButton.hidden = false;
       elements.nextTargetButton.focus({ preventScroll: true });
       return;
     }
 
-    elements.findFeedback.textContent = `That was ${name}. Keep looking for ${state.currentTarget}.`;
+    elements.findFeedback.textContent = t("That was {0}. Keep looking for {1}.", displayName(name), displayName(state.currentTarget));
     window.setTimeout(() => selectedFeature?.classList.remove('is-incorrect'), 850);
   }
 
   function showHint() {
     if (!state.currentTarget || state.findLocked) return;
     const country = metadataByName.get(state.currentTarget);
-    elements.findFeedback.textContent = `${state.currentTarget} is in ${country?.continent ?? 'this region of the world'}. Its location will pulse briefly.`;
+    elements.findFeedback.textContent = t("{0} is in {1}. Its location will pulse briefly.", displayName(state.currentTarget), t(country?.continent ?? "this region of the world"));
     const feature = getVisualFeature(state.currentTarget);
     feature?.classList.add('is-hint');
     window.setTimeout(() => feature?.classList.remove('is-hint'), 2600);
@@ -404,7 +407,7 @@
 
     const feature = getVisualFeature(state.currentTarget);
     feature?.classList.add('is-hint', 'is-selected');
-    elements.findFeedback.textContent = `${state.currentTarget} is highlighted. Review the facts, then continue.`;
+    elements.findFeedback.textContent = t("{0} is highlighted. Review the facts, then continue.", displayName(state.currentTarget));
     showCountryFacts(state.currentTarget);
     elements.nextTargetButton.hidden = false;
   }
@@ -425,23 +428,23 @@
 
     const entries = [...metadataByName.entries()].filter(([, country]) => country.quiz);
     const exactMatch = entries.find(([name, country]) => {
-      const candidates = [name, ...(country.aliases ?? [])];
+      const candidates = [name, ...(country.aliases ?? []), ...localizedAliases(name)];
       return candidates.some((candidate) => normalizeAnswer(candidate) === query);
     });
 
-    const partialMatch = entries.find(([name]) => normalizeAnswer(name).startsWith(query));
+    const partialMatch = entries.find(([name]) => [name, ...localizedAliases(name)].some(candidate => normalizeAnswer(candidate).startsWith(query)));
     const match = exactMatch ?? partialMatch;
 
     if (!match) {
       hideCountryFacts();
-      elements.countrySearch.setCustomValidity('No matching country was found.');
+      elements.countrySearch.setCustomValidity(t("No matching country was found."));
       elements.countrySearch.reportValidity();
       return;
     }
 
     elements.countrySearch.setCustomValidity('');
     const [name] = match;
-    elements.countrySearch.value = name;
+    elements.countrySearch.value = displayName(name);
     revealCountry(name, { focus: true });
   }
 
@@ -451,12 +454,13 @@
     const area = Number(facts.area);
 
     elements.factIso.textContent = facts.iso3 || mapCountry?.iso3 || '—';
-    elements.factCountryName.textContent = name;
+    elements.factCountryName.textContent = displayName(name);
     elements.factLocation.textContent = [mapCountry?.continent, facts.subregion]
       .filter(Boolean)
       .filter((value, index, values) => values.indexOf(value) === index)
-      .join(' · ') || 'Location information unavailable';
-    elements.factCapital.textContent = facts.capital || 'Not available';
+      .map(tValue => t(tValue))
+      .join(' · ') || t("Location information unavailable");
+    elements.factCapital.textContent = displayCapital(name, facts.capital || t("Not available"));
     elements.factArea.textContent = formatArea(area);
     elements.factAccent.style.background = CONTINENT_COLORS[mapCountry?.continent] ?? '#58b9d8';
     elements.countryFactCard.hidden = false;
@@ -468,7 +472,7 @@
 
   function formatArea(value) {
     if (!Number.isFinite(value) || value <= 0) return '—';
-    return `${new Intl.NumberFormat('en', { maximumFractionDigits: value < 10 ? 2 : 0 }).format(value)} km²`;
+    return `${new Intl.NumberFormat(language, { maximumFractionDigits: value < 10 ? 2 : 0 }).format(value)} km²`;
   }
 
   function recordAttempt(isCorrect, name) {
@@ -573,6 +577,9 @@
   function setMode(mode) {
     state.mode = mode;
     const isChallenge = mode === 'challenge';
+    const languageButton = document.querySelector('#languageButton');
+    languageButton.disabled = isChallenge;
+    languageButton.title = t(isChallenge ? 'Language can be changed after the challenge.' : language === 'az' ? 'Change language to English' : 'Change language to Azerbaijani');
     const isHub = ['challenges', 'badges', 'statistics'].includes(mode);
     document.querySelector('.workspace').hidden = isHub;
     document.querySelector('#challengeHub').hidden = !isHub;
@@ -604,33 +611,33 @@
     }
 
     if (isChallenge) {
-      elements.modeKicker.textContent = 'Country challenge';
-      elements.panelTitle.textContent = 'Find the country';
-      elements.panelDescription.textContent = 'Choose the correct location. No hints during a challenge.';
+      elements.modeKicker.textContent = t("Country challenge");
+      elements.panelTitle.textContent = t("Find the country");
+      elements.panelDescription.textContent = t("Choose the correct location. No hints during a challenge.");
       return;
     }
 
     if (mode === 'identify') {
-      elements.modeKicker.textContent = 'Identify mode';
-      elements.panelTitle.textContent = 'Choose a country';
-      elements.panelDescription.textContent = 'Click a country or tiny-country marker, then type its name.';
+      elements.modeKicker.textContent = t("Identify mode");
+      elements.panelTitle.textContent = t("Choose a country");
+      elements.panelDescription.textContent = t("Click a country or tiny-country marker, then type its name.");
       continueIdentify();
       return;
     }
 
     if (mode === 'find') {
-      elements.modeKicker.textContent = 'Find mode';
-      elements.panelTitle.textContent = 'Locate the target';
+      elements.modeKicker.textContent = t("Find mode");
+      elements.panelTitle.textContent = t("Locate the target");
       elements.panelDescription.textContent = state.activeContinent === 'all'
-        ? 'Read the country name, then select its location on the map.'
-        : `Targets are currently limited to ${state.activeContinent}.`;
+        ? t("Read the country name, then select its location on the map.")
+        : t("Targets are currently limited to {0}.", t(state.activeContinent));
       chooseNextTarget();
       return;
     }
 
-    elements.modeKicker.textContent = 'Explore mode';
-    elements.panelTitle.textContent = 'Learn freely';
-    elements.panelDescription.textContent = 'Click or search to reveal the capital, area, and region.';
+    elements.modeKicker.textContent = t("Explore mode");
+    elements.panelTitle.textContent = t("Learn freely");
+    elements.panelDescription.textContent = t("Click or search to reveal the capital, area, and region.");
   }
 
   function setColorMode(mode, { save = true } = {}) {
@@ -638,7 +645,7 @@
     const usesContinentColors = mode === 'continent';
     elements.mapViewport.classList.toggle('palette-continent', usesContinentColors);
     elements.mapViewport.classList.toggle('palette-classic', !usesContinentColors);
-    elements.colorModeButton.textContent = usesContinentColors ? 'Continent colors' : 'Classic map';
+    elements.colorModeButton.textContent = usesContinentColors ? t("Continent colors") : t("Classic map");
     elements.colorModeButton.setAttribute('aria-pressed', String(usesContinentColors));
     if (save) savePreferences();
   }
@@ -663,8 +670,8 @@
 
     if (state.mode === 'find') {
       elements.panelDescription.textContent = continent === 'all'
-        ? 'Read the country name, then select its location on the map.'
-        : `Targets are currently limited to ${continent}.`;
+        ? t("Read the country name, then select its location on the map.")
+        : t("Targets are currently limited to {0}.", t(continent));
       if (refreshTarget) chooseNextTarget();
     }
 
@@ -850,6 +857,11 @@
   }
 
   function initialize() {
+    translateTree(document.documentElement);
+    const languageButton = document.querySelector('#languageButton');
+    languageButton.textContent = language === 'az' ? 'EN' : 'AZ';
+    languageButton.setAttribute('aria-label', t(language === 'az' ? 'Change language to English' : 'Change language to Azerbaijani'));
+    languageButton.addEventListener('click', () => switchLanguage(state.mode));
     renderMap();
     loadProgress();
     loadPreferences();
@@ -877,7 +889,7 @@
     bindEvents();
     setColorMode(state.colorMode, { save: false });
     setContinentFilter(state.activeContinent, { save: false, refreshTarget: false });
-    setMode('identify');
+    setMode(returnMode());
     applyTransform();
   }
 
