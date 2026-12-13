@@ -1,5 +1,9 @@
-# Atlas Practice
+#Update 
 Now play mobile version [Alps Swipe](https://ziraddingulumjanly.github.io/Alps-Swipe/)
+
+
+# Atlas Practice
+
 A polished, framework-free world geography game for learning countries, capitals, area, and location.
 ![Cover Image](cover.png)
 
